@@ -7,6 +7,14 @@ KS="$RUNNER_TEMP/release.keystore"
 [ -n "${KSPASS:-}" ] || { echo "KSPASS not set"; exit 1; }
 [ -n "${KALIAS:-}" ] || { echo "KALIAS not set"; exit 1; }
 
+# Ensure Android build-tools (zipalign/apksigner) are on PATH
+BT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools"
+if [ -d "$BT" ]; then
+  export PATH="$BT/$(ls "$BT" | sort -V | tail -1):$PATH"
+fi
+command -v zipalign >/dev/null || { echo "zipalign not found in build-tools"; exit 1; }
+command -v apksigner >/dev/null || { echo "apksigner not found in build-tools"; exit 1; }
+
 echo "==> 1/5 shell project"
 rm -rf apk-shell
 mkdir -p apk-shell/www apk-shell/assets
@@ -26,7 +34,7 @@ npx cap sync android
 
 echo "==> 3/5 brand icon and splash (best effort)"
 node icons.js || echo "WARN icon prep failed, using default icon"
-npx @capacitor/assets generate --android --overwrite \
+npx @capacitor/assets generate --android \
   --iconBackgroundColor '#064e3b' \
   --splashBackgroundColor '#064e3b' || echo "WARN assets generate failed, using default icon"
 
