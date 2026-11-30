@@ -1,0 +1,53 @@
+name: Copy gh-pages into main
+
+on:
+  workflow_dispatch:
+    inputs:
+      strategy:
+        description: 'on-conflict = keep main-only files (recommended). replace = make main identical to gh-pages.'
+        required: false
+        default: 'on-conflict'
+        type: choice
+        options:
+          - on-conflict
+          - replace
+
+permissions:
+  contents: write
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Fetch gh-pages
+        run: git fetch origin gh-pages:gh-pages
+
+      - name: Copy gh-pages content into main
+        env:
+          STRATEGY: ${{ inputs.strategy }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ "$STRATEGY" = "replace" ]; then
+            # Make main identical to gh-pages (removes main-only files)
+            git rm -rf --quiet . || true
+            git checkout gh-pages -- .
+            git add -A
+            git commit -m "chore: replace main content with gh-pages snapshot" || echo "no changes"
+          else
+            # Merge gh-pages into main; gh-pages wins conflicts; main-only files kept
+            git merge gh-pages --allow-unrelated-histories -X theirs \
+              -m "chore: copy gh-pages content into main (gh-pages wins conflicts)" || {
+                git checkout --theirs . 2>/dev/null || true
+                git add -A
+                git commit -m "chore: copy gh-pages content into main (gh-pages wins conflicts)"
+              }
+          fi
+
+      - name: Push main
+        run: git push origin main
