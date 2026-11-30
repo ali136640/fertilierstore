@@ -1,0 +1,18 @@
+{
+  "appId": "store.fertilier.app",
+  "appName": "ورمیکمپوست مهندس صفری",
+  "webDir": "www",
+  "server": {
+    "url": "https://ali136640.github.io/fertilierstore/"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1500,
+      "launchAutoHide": true,
+      "backgroundColor": "#064e3b",
+      "androidScaleType": "CENTER_CROP",
+      "splashFullScreen": true,
+      "splashImmersive": true
+    }
+  }
+}
